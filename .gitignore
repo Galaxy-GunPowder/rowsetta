@@ -1,0 +1,46 @@
+# Python bytecode / caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings
+.claude/
+
+# Keys — NEVER commit
+*.pem
+
+# Internal engineering notes — candid rationale, kept local
+*.internal.md
+
+# pytest / packaging
+.pytest_cache/
+*.egg-info/
+
+# Word lock/recovery artifacts (~$foo.docx)
+~$*
+~WRL*.tmp
+
+# ── PyInstaller output (build.py) ─────────────────────────────────────────────
+# The frozen build ships to users from a release host, never from git and never
+# from the box. What IS committed is the small manifest it stamps, which lives in
+# the apex repo as rowsetta_release.json.
+build/
+dist/

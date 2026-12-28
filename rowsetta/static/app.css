@@ -1,0 +1,715 @@
+/* Rowsetta — a light, crisp workspace. One accent, taken off the copper of the wordmark;
+   everything else is neutral. Dark is the same set of tokens, re-valued, not a second design.
+   System fonts only: the app is offline. */
+
+:root {
+  color-scheme: light dark;
+
+  /* surfaces: canvas → rail → card → part → field. Depth by value, not by outlines. */
+  --bg: #F4F2EF;
+  --rail: #FAF9F7;
+  --surface: #FFFFFF;
+  --sunken: #F0EEEA;
+  --field: #FFFFFF;
+  --field-border: #D9D4CD;
+
+  --fg: #211E1C;
+  --muted: #6A645E;
+  --border: #E3DFD9;
+  --row-line: #EDEAE5;
+  --hover: rgba(33, 30, 28, .035);
+  --grid-line: #E7E4DF;
+  --scroll: #CFC9C1;
+
+  /* the one accent: copper off the logo */
+  --accent: #B4532A;
+  --accent-hover: #9A4522;
+  --accent-tint: rgba(180, 83, 42, .08);
+  --accent-edge: rgba(180, 83, 42, .32);
+  --on-accent: #FFFFFF;
+
+  /* status, quiet enough to sit beside data all day */
+  --ok: #2F7A4F;   --ok-tint: rgba(47, 122, 79, .10);   --ok-edge: rgba(47, 122, 79, .28);
+  --warn: #8A6412; --warn-tint: rgba(176, 128, 32, .12); --warn-edge: rgba(176, 128, 32, .30);
+  --err: #A32A38;  --err-tint: rgba(163, 42, 56, .09);  --err-edge: rgba(163, 42, 56, .28);
+  --info: #3C6E9F; --info-tint: rgba(60, 110, 159, .09); --info-edge: rgba(60, 110, 159, .28);
+
+  /* chart categories: eight mid-value hues, legible on paper and on ink.
+     Referenced from app.js as `var(--cN)` inside a style attribute. */
+  --c1: #4F7CA8; --c2: #C0714A; --c3: #5E9070; --c4: #9A7B33;
+  --c5: #8676A8; --c6: #4E9298; --c7: #AC6A85; --c8: #7C9048;
+
+  --tip-bg: #26241F; --tip-fg: #F6F4F1; --tip-border: #3A3730;
+  --scrim: rgba(244, 242, 239, .74);
+  --shadow: 0 1px 2px rgba(33, 30, 28, .05), 0 10px 30px rgba(33, 30, 28, .07);
+  --shadow-sm: 0 1px 2px rgba(33, 30, 28, .06);
+
+  --radius: 10px;
+  --radius-lg: 14px;
+  --topbar-h: 56px;
+  --rail-w: 300px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131317;
+    --rail: #17171C;
+    --surface: #1B1B20;
+    --sunken: #22222A;
+    --field: #17171C;
+    --field-border: #3A3A44;
+
+    --fg: #ECEAE7;
+    --muted: #A29C96;
+    --border: #2C2C34;
+    --row-line: #26262E;
+    --hover: rgba(255, 255, 255, .035);
+    --grid-line: #2C2C34;
+    --scroll: #3A3A44;
+
+    --accent: #E08A5F;
+    --accent-hover: #EE9A70;
+    --accent-tint: rgba(224, 138, 95, .12);
+    --accent-edge: rgba(224, 138, 95, .34);
+    --on-accent: #201409;
+
+    --ok: #7FC79B;   --ok-tint: rgba(127, 199, 155, .12);  --ok-edge: rgba(127, 199, 155, .30);
+    --warn: #D9AE5E; --warn-tint: rgba(217, 174, 94, .12); --warn-edge: rgba(217, 174, 94, .30);
+    --err: #E58A94;  --err-tint: rgba(229, 138, 148, .12); --err-edge: rgba(229, 138, 148, .30);
+    --info: #86B4DE; --info-tint: rgba(134, 180, 222, .12); --info-edge: rgba(134, 180, 222, .30);
+
+    --c1: #7FA8D0; --c2: #DE9A6E; --c3: #86BC96; --c4: #CDAE68;
+    --c5: #AC9CCB; --c6: #74B7BC; --c7: #D08FA8; --c8: #A9BE79;
+
+    --tip-bg: #2C2C34; --tip-fg: #ECEAE7; --tip-border: #40404A;
+    --scrim: rgba(19, 19, 23, .74);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 32px rgba(0, 0, 0, .35);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
+  }
+}
+
+/* ── base ─────────────────────────────────────────────────────────────────── */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body.busy { cursor: progress; }
+h1 { font-size: 22px; font-weight: 600; letter-spacing: -.01em; margin: 18px 0 4px; }
+h2 { font-size: 17px; font-weight: 600; margin: 20px 0 8px; }
+h3 { font-size: 14px; font-weight: 600; margin: 14px 0 6px; }
+p { margin: 8px 0; }
+.muted { color: var(--muted); }
+.hidden { display: none !important; }
+a { color: var(--accent); text-decoration: none; text-underline-offset: 2px; }
+a:hover { text-decoration: underline; }
+code {
+  background: var(--sunken); padding: 1px 6px; border-radius: 5px; font-size: 12px;
+  color: var(--fg); font-family: ui-monospace, Consolas, "Cascadia Mono", monospace;
+  word-break: break-all;
+}
+::selection { background: var(--accent-tint); }
+
+/* One real focus ring, everywhere, only for keyboard users. */
+:focus { outline: none; }
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ── topbar ───────────────────────────────────────────────────────────────── */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  height: var(--topbar-h); padding: 0 clamp(16px, 2vw, 28px);
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 20;
+}
+/* The wordmark IS the name — sized off the bar's height, so a re-cut lockup drops in. */
+.brand img { height: 24px; width: auto; display: block; }
+.pages { display: flex; gap: 4px; }
+.page-tab {
+  background: transparent; color: var(--muted); border: 1px solid transparent;
+  padding: 7px 15px; border-radius: 8px; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 600;
+}
+.page-tab:hover { color: var(--fg); background: var(--sunken); }
+.page-tab.active { background: var(--accent-tint); color: var(--accent); }
+
+/* ── pages, rail, content ─────────────────────────────────────────────────── */
+.page { display: none; padding: 8px 24px 64px; max-width: 1400px; margin: 0 auto; }
+.page.active { display: block; }
+.page.layout { display: none; }
+.page.layout.active {
+  display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  align-items: start; gap: 0; max-width: none; padding: 0;
+}
+#page-home { max-width: 880px; }
+#page-home > h1 { margin-top: 26px; }
+#page-home > .muted { margin: 0 0 18px; font-size: 13px; }
+
+.sidebar {
+  background: var(--rail); border-right: 1px solid var(--border);
+  padding: 22px 18px 48px;
+  position: sticky; top: var(--topbar-h);
+  min-height: calc(100vh - var(--topbar-h));
+  max-height: calc(100vh - var(--topbar-h));
+  overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--scroll) transparent;
+}
+.content { padding: 16px clamp(20px, 2.4vw, 40px) 64px; min-width: 0; }
+
+/* The rail is two questions — what is open, and what is hidden — separated by one hairline. */
+.sidebar h3 {
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); margin: 0 0 10px;
+}
+#filter-panel:not(:empty) {
+  margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border);
+}
+#table-pick { margin-top: 4px; }
+
+#data-header h1 { margin: 0 0 4px; }
+#data-header > .muted { margin: 0 0 10px; font-size: 13px; }
+
+/* ── tabs (generic) ───────────────────────────────────────────────────────── */
+.tabs, .subtabs {
+  display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin: 16px 0 18px;
+}
+.tab {
+  background: transparent; border: none; border-bottom: 2px solid transparent;
+  color: var(--muted); padding: 9px 15px; cursor: pointer; font: inherit; font-weight: 600;
+}
+.tab:hover { color: var(--fg); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tabpane { display: none; }
+.tabpane.active { display: block; }
+
+/* ── form controls ────────────────────────────────────────────────────────── */
+label {
+  display: block; font-size: 12px; color: var(--muted); margin: 14px 0 5px; font-weight: 600;
+}
+input[type=text], input[type=number], input[type=date], select, textarea {
+  width: 100%; background: var(--field); border: 1px solid var(--field-border); color: var(--fg);
+  padding: 8px 10px; border-radius: 8px; font: inherit; font-size: 13px;
+}
+textarea { resize: vertical; line-height: 1.5; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: .85; }
+input:hover, select:hover, textarea:hover { border-color: var(--scroll); }
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  border-color: var(--accent); outline: 2px solid var(--accent-tint); outline-offset: 0;
+}
+input[type=number] { font-variant-numeric: tabular-nums; }
+input[type=checkbox], input[type=radio] { accent-color: var(--accent); width: 14px; height: 14px; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+input[type=file] { width: 100%; font: inherit; font-size: 12px; color: var(--muted); }
+input[type=file]::file-selector-button {
+  background: var(--sunken); color: var(--fg); border: 1px solid var(--field-border);
+  padding: 6px 12px; border-radius: 8px; margin-right: 10px; cursor: pointer;
+  font: inherit; font-size: 12px; font-weight: 600;
+}
+input[type=file]::file-selector-button:hover { border-color: var(--accent); }
+select:disabled, input:disabled, textarea:disabled { opacity: .55; cursor: not-allowed; }
+
+.row { display: flex; gap: 10px; }
+.row > * { flex: 1; min-width: 0; }
+.row.wrap { flex-wrap: wrap; }
+.ctl { display: flex; flex-direction: column; gap: 4px; flex: 1 1 170px; }
+.ctl > span { font-size: 11px; font-weight: 600; letter-spacing: .02em; }
+.ctl select { width: 100%; }
+
+button.btn, a.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: var(--surface); color: var(--fg); border: 1px solid var(--field-border);
+  padding: 8px 15px; border-radius: 8px; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 600; text-decoration: none;
+  transition: border-color .12s, background-color .12s, color .12s;
+}
+button.btn:hover, a.btn:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+button.btn.primary, a.btn.primary {
+  background: var(--accent); border-color: var(--accent); color: var(--on-accent);
+}
+button.btn.primary:hover, a.btn.primary:hover {
+  background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent);
+}
+button.btn:disabled, a.btn.disabled { opacity: .45; cursor: not-allowed; }
+button.btn:disabled:hover { border-color: var(--field-border); color: var(--fg); }
+button.btn.primary:disabled:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.btn.wide, .btn.wide { width: 100%; flex: 1 1 auto; }
+.btn-row { display: flex; gap: 10px; margin-top: 12px; }
+.btn-row > * { flex: 1; }
+.linkbtn {
+  background: none; border: none; color: var(--accent); cursor: pointer; padding: 0;
+  font: inherit; font-size: 12px; font-weight: 600;
+}
+.linkbtn:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+/* ── checkbox lists ───────────────────────────────────────────────────────── */
+.checklist {
+  max-height: 210px; overflow-y: auto; border: 1px solid var(--field-border);
+  border-radius: 8px; padding: 6px 10px; background: var(--field);
+  scrollbar-width: thin; scrollbar-color: var(--scroll) transparent;
+}
+.checkline {
+  display: flex; align-items: center; gap: 8px; padding: 4px 0; margin: 0;
+  font-size: 13px; font-weight: 400; color: var(--fg); cursor: pointer;
+}
+.checkline input { width: auto; flex: 0 0 auto; }
+.checklist-tools { display: flex; gap: 14px; margin: 4px 0; font-size: 12px; }
+.checklist .cl-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── cards, notes, sections ───────────────────────────────────────────────── */
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: 20px; margin: 14px 0;
+}
+.card > :first-child { margin-top: 0; }
+.card > :last-child { margin-bottom: 0; }
+
+.note {
+  padding: 10px 14px; border-radius: var(--radius); margin: 10px 0; font-size: 13px;
+  border: 1px solid transparent;
+}
+.note.info { background: var(--info-tint); border-color: var(--info-edge); color: var(--info); }
+.note.ok   { background: var(--ok-tint);   border-color: var(--ok-edge);   color: var(--ok); }
+.note.warn { background: var(--warn-tint); border-color: var(--warn-edge); color: var(--warn); }
+.note.err  { background: var(--err-tint);  border-color: var(--err-edge);  color: var(--err); }
+
+/* A region of the page, not another box. The things inside it (a chart card, the table) already
+   have a surface of their own; wrapping them in a second outline is what made the old page read
+   as boxes inside boxes. Space does the dividing here. */
+.section { margin: 16px 0; }
+.section > :first-child { margin-top: 0; }
+.section > :last-child { margin-bottom: 0; }
+.section > .tiles, .section > .charts { margin: 0; }
+/* The breakdown picker is a control, not a chart: it gets one soft surface so it reads as a
+   thing you set rather than a thing you read. */
+.section:has(> .cap) {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px;
+  background: var(--surface); border-radius: var(--radius-lg); padding: 10px 14px;
+}
+
+/* ── headline: a slim strip, not five boxes ───────────────────────────────── */
+.tiles {
+  display: flex; flex-wrap: wrap; margin: 6px 0 4px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.tile { flex: 1 1 0; min-width: 150px; padding: 9px 16px; border-left: 1px solid var(--border); }
+.tile:first-child { border-left: 0; }
+.tile .k {
+  font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.tile .v {
+  font-size: 19px; font-weight: 600; margin-top: 2px; letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── charts ───────────────────────────────────────────────────────────────── */
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; }
+.chart-box { background: var(--surface); border-radius: var(--radius-lg); padding: 12px 14px; }
+.cap { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+.chart svg { width: 100%; height: auto; max-height: 180px; display: block; }
+.bar { fill: var(--c1); }
+.axis-label { fill: var(--muted); font-size: 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 11px; color: var(--muted); }
+.legend .sw {
+  display: inline-block; width: 10px; height: 10px; border-radius: 3px;
+  margin-right: 6px; vertical-align: middle; flex: 0 0 auto;
+}
+
+.pie-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.chart.pie { flex: 0 0 auto; width: 150px; }
+.chart.pie svg { width: 150px; height: 150px; max-height: none; }
+.legend.pie-legend {
+  flex: 1 1 150px; min-width: 0; flex-direction: column; gap: 6px; margin-top: 0;
+  font-size: 12px; max-height: 150px; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: var(--scroll) transparent;
+}
+.legend.pie-legend > span {
+  display: flex; align-items: center; min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ── the table: the hero ──────────────────────────────────────────────────── */
+.tablewrap {
+  overflow: auto; max-height: 72vh; margin-top: 10px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  scrollbar-width: thin; scrollbar-color: var(--scroll) transparent;
+}
+table.grid {
+  border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px;
+}
+table.grid th, table.grid td {
+  padding: 9px 14px; border-bottom: 1px solid var(--row-line); text-align: left;
+  white-space: nowrap; vertical-align: top; overflow: hidden; text-overflow: ellipsis;
+  max-width: 260px; line-height: 1.45;
+}
+table.grid th {
+  position: sticky; top: 0; z-index: 2; background: var(--surface);
+  box-shadow: inset 0 -1px 0 var(--border);
+  color: var(--muted); font-weight: 600; font-size: 12px; padding-right: 16px;
+}
+table.grid th.sortable { cursor: pointer; user-select: none; }
+table.grid th.sortable:hover { color: var(--fg); }
+table.grid th.sorted { color: var(--fg); }
+table.grid th.charted { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
+table.grid th .grip {
+  position: absolute; top: 0; right: 0; width: 9px; height: 100%; cursor: col-resize;
+}
+table.grid th .grip:hover, body.col-resizing table.grid th .grip {
+  background: var(--accent-tint); box-shadow: inset -2px 0 0 var(--accent);
+}
+body.col-resizing { cursor: col-resize; user-select: none; }
+table.grid td.wide { white-space: normal; min-width: 260px; max-width: 420px; }
+table.grid td.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.grid tbody tr:hover td { background: var(--hover); }
+table.grid a { font-weight: 600; }
+
+/* column picker */
+.colpick {
+  margin: 10px 0 2px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface);
+}
+.colpick > summary {
+  cursor: pointer; padding: 9px 14px; font-size: 12px; font-weight: 600; color: var(--muted);
+  user-select: none; list-style: none;
+}
+.colpick > summary::-webkit-details-marker { display: none; }
+.colpick > summary:hover { color: var(--fg); }
+.colpick[open] > summary { border-bottom: 1px solid var(--border); }
+.colpick-body { padding: 12px 14px 14px; }
+.colpick-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 2px 16px; max-height: 240px; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: var(--scroll) transparent;
+}
+.colpick-list label {
+  display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 400;
+  color: var(--fg); margin: 0; padding: 3px 0; min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+}
+
+/* ── progress, log ────────────────────────────────────────────────────────── */
+.progress {
+  height: 6px; background: var(--sunken); border-radius: 999px; overflow: hidden; margin: 10px 0;
+}
+.progress > i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+.logbox {
+  background: var(--field); border: 1px solid var(--field-border); color: var(--muted);
+  font: 12px/1.55 ui-monospace, Consolas, "Cascadia Mono", monospace;
+  padding: 9px 11px; border-radius: 8px; white-space: pre-wrap;
+  max-height: 148px; overflow-y: auto; margin-top: 8px;
+  scrollbar-width: thin; scrollbar-color: var(--scroll) transparent;
+}
+
+/* ── info dot ─────────────────────────────────────────────────────────────── */
+.infodot {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 15px; height: 15px; margin-left: 6px; border-radius: 50%;
+  border: 1px solid var(--field-border); background: var(--surface); color: var(--muted);
+  font: italic 600 11px/1 ui-serif, Georgia, serif; cursor: help; vertical-align: middle;
+}
+.infodot:hover, .infodot:focus { color: var(--accent); border-color: var(--accent); }
+/* `fixed`, not `absolute`: these live in the rail, which scrolls its own overflow, and an
+   absolutely positioned bubble is clipped by it. Offsets stay `auto` so the bubble keeps its
+   static position and the transform lifts it clear. */
+.infodot::after {
+  content: attr(data-tip);
+  position: fixed; transform: translate(-10px, calc(-100% - 12px));
+  width: 250px; padding: 9px 11px; border-radius: var(--radius);
+  background: var(--tip-bg); border: 1px solid var(--tip-border); color: var(--tip-fg);
+  font: 400 12px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; font-style: normal;
+  text-align: left; white-space: normal; box-shadow: var(--shadow); z-index: 40;
+  opacity: 0; visibility: hidden; transition: opacity .12s;
+}
+.infodot:hover::after, .infodot:focus::after { opacity: 1; visibility: visible; }
+/* A tip that is a LIST: wider, keeps its newlines, and drops BELOW the icon so a tall bubble
+   near the top of the window is not cut off. */
+.infodot.tip-wide::after { width: 340px; white-space: pre-line; transform: translate(-10px, 10px); }
+
+/* ── the two passes: one panel, a tab each ────────────────────────────────── */
+.passes { margin: 16px 0; }
+.passes .checklist { max-height: 176px; }
+/* One segmented control, not two cards: a single track, the open segment lifted out of it. */
+.pass-tabs {
+  display: flex; gap: 0; background: var(--sunken);
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 3px;
+}
+.pass-tab {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 2px;
+  background: transparent; color: var(--muted);
+  border: 1px solid transparent; border-radius: 7px; padding: 9px 14px; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 600;
+  transition: color .12s, background-color .12s, border-color .12s;
+}
+.pass-tab + .pass-tab { margin-left: 3px; }
+.pass-tab:hover { color: var(--fg); }
+.pass-tab.active {
+  color: var(--pass); border-color: var(--pass-edge);
+  background: linear-gradient(var(--pass-tint), var(--pass-tint)) var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.pass-open { display: block; }
+.pass-pane {
+  min-width: 0; margin-top: 8px; padding: 14px 16px 16px;
+  background: linear-gradient(var(--pass-tint), var(--pass-tint)) var(--surface);
+  border: 1px solid var(--pass-edge);
+  border-radius: var(--radius-lg);
+}
+.pass-pane > .lede { font-size: 12px; margin: 0 0 6px; }
+
+/* Each pass owns one quiet hue, declared once on the tab and on the pane; everything below is
+   written against `--pass`. The ids are how the colour finds the pane. */
+#translate-panel, .pass-tab[data-pass=translate] {
+  --pass: #3C6E9F; --pass-tint: rgba(60, 110, 159, .07); --pass-edge: rgba(60, 110, 159, .34);
+}
+#enrich-panel, .pass-tab[data-pass=enrich] {
+  --pass: #7A5AA6; --pass-tint: rgba(122, 90, 166, .07); --pass-edge: rgba(122, 90, 166, .34);
+}
+@media (prefers-color-scheme: dark) {
+  #translate-panel, .pass-tab[data-pass=translate] {
+    --pass: #86B4DE; --pass-tint: rgba(134, 180, 222, .10); --pass-edge: rgba(134, 180, 222, .32);
+  }
+  #enrich-panel, .pass-tab[data-pass=enrich] {
+    --pass: #B49BE0; --pass-tint: rgba(180, 155, 224, .10); --pass-edge: rgba(180, 155, 224, .32);
+  }
+}
+.passes .progress > i { background: var(--pass); }
+.passes .part > select, .passes .part > input[type=text] { max-width: 520px; }
+
+/* One question of a form, on a soft surface instead of in another outline: pane → part → field
+   is three values of the same neutral, so the form is countable without being boxed twice. */
+.part {
+  border-radius: var(--radius); background: var(--sunken);
+  padding: 12px 14px 14px; margin-top: 12px; min-width: 0;
+}
+.part > label:first-child { margin-top: 0; }
+.part > :last-child { margin-bottom: 0; }
+.part > .passopts { margin: 0; }
+.row.split > div > .part:first-child { margin-top: 0; }
+
+/* A column list laid ACROSS the strip. THE COUNT LIVES HERE: five tracks and the `5n + 1` that
+   removes the divider from the first cell of each row have to agree, and `nth-child` cannot read
+   a custom property. One literal, one place. */
+.checklist.cols {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; max-height: 168px;
+}
+/* `margin: 0` is load-bearing: the global label rule gives every `<label>` 12px/4px, and grid
+   items keep their own margins instead of collapsing them. */
+.checklist.cols .checkline {
+  min-width: 0; border-left: 1px solid var(--border); padding: 4px 12px; margin: 0;
+}
+.checklist.cols .checkline:nth-child(5n + 1) { border-left: 0; padding-left: 0; }
+
+/* Languages on the left, the rest of the form down the right. */
+.row.split { align-items: flex-start; gap: 22px; }
+.row.split > :first-child { flex: 1 1 0; }
+.row.split > :last-child { flex: 1.35 1 0; }
+
+/* `redo | first N rows` — two independent answers to one question, divided by a rule. */
+.passopts { display: flex; align-items: center; gap: 10px 0; flex-wrap: wrap; margin: 14px 0 0; }
+.passopts > .checkline { padding: 0; margin: 0; }
+.passopts > .checkline + .checkline {
+  border-left: 1px solid var(--border); margin-left: 16px; padding-left: 16px;
+}
+.passopts > .infodot { margin-left: 12px; }
+.passopts .trial input[type=number] { width: 84px; flex: 0 0 auto; padding: 5px 8px; }
+
+/* working copy: what a pass wrote to, and where it ends up */
+.savebar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 10px 14px; margin: 10px 0 2px; font-size: 13px;
+}
+.savebar > :first-child { flex: 1 1 320px; min-width: 0; }
+.savebar .btn-row { flex-wrap: wrap; flex: 0 0 auto; margin-top: 0; }
+.savebar .btn-row > * { flex: 0 0 auto; }
+.savebar .row { flex: 1 1 100%; }
+
+/* one enrich rule: a new column and the instruction that fills it */
+.rule {
+  border: 1px solid var(--field-border); border-radius: var(--radius); padding: 12px 14px;
+  margin-top: 10px; background: var(--field);
+}
+.rule textarea { margin-top: 6px; resize: vertical; min-height: 48px; }
+.rule .checklist { background: var(--surface); }
+.rule-head { display: flex; align-items: center; gap: 10px; }
+.rule-head > input { flex: 1; min-width: 0; }
+.rule-head > .linkbtn { flex: 0 0 auto; }
+.rule-n {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 50%; background: var(--sunken);
+  color: var(--muted); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+
+/* expander */
+.expander { margin: 8px 0 4px; }
+.expander summary {
+  cursor: pointer; padding: 9px 13px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  font-weight: 600; font-size: 13px; list-style: none;
+}
+.expander summary::-webkit-details-marker { display: none; }
+.expander summary:hover { border-color: var(--accent); color: var(--accent); }
+.expander[open] summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.expander .body {
+  border: 1px solid var(--border); border-top: none; padding: 14px;
+  background: var(--surface); border-radius: 0 0 var(--radius) var(--radius);
+}
+
+/* ── loading ──────────────────────────────────────────────────────────────── */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin {
+  width: 32px; height: 32px; border-radius: 50%; flex: 0 0 auto;
+  border: 3px solid var(--border); border-top-color: var(--accent);
+  animation: spin .8s linear infinite;
+}
+.spinner { color: var(--muted); padding: 30px 0; text-align: center; font-size: 13px; }
+.spinner::before {
+  content: ''; display: block; margin: 0 auto 10px; width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid var(--border); border-top-color: var(--accent); animation: spin .8s linear infinite;
+}
+/* One veil over everything below the topbar; the page tabs stay usable above it. */
+.busy-veil {
+  position: fixed; inset: var(--topbar-h) 0 0 0; z-index: 15;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background: var(--scrim);
+}
+.busy-veil p { margin: 0; font-size: 13px; }
+body.gated > .busy-veil { display: none !important; }
+/* The strip is not rebuilt by a query, so it goes away for the wait and comes back with the
+   table. A run in progress keeps it — app.js's `busy` makes that exception. */
+.passes.busy-hidden { display: none; }
+
+/* ── toast, empty ─────────────────────────────────────────────────────────── */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--surface); border: 1px solid var(--border); color: var(--fg);
+  padding: 11px 18px; border-radius: var(--radius); z-index: 50; box-shadow: var(--shadow);
+  font-size: 13px; max-width: min(680px, 90vw);
+}
+.toast.err { border-color: var(--err-edge); border-left: 3px solid var(--err); }
+.empty { color: var(--muted); padding: 48px 0; text-align: center; }
+
+/* ── the gate: the first screen ───────────────────────────────────────────── */
+body.gated > .topbar, body.gated > .page { display: none !important; }
+body:not(.gated) > #gate { display: none; }
+#gate {
+  position: fixed; inset: 0; z-index: 50; overflow-y: auto; background: var(--bg);
+  display: flex; align-items: center; justify-content: center; padding: 40px 20px;
+}
+.gate-card {
+  width: 100%; max-width: 560px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 18px; padding: 40px 40px 32px; box-shadow: var(--shadow);
+}
+.gate-brand { font-size: 30px; margin: 0; }
+.gate-brand img { height: 60px; width: auto; display: block; margin: 0 0 4px -2px; }
+.gate-tag { margin: 8px 0 26px; font-size: 14px; }
+.gate-steps { list-style: none; margin: 0 0 8px; padding: 0; }
+.gate-step {
+  display: flex; align-items: baseline; gap: 14px; padding: 14px 0;
+  border-top: 1px solid var(--row-line);
+}
+.gate-step:first-child { border-top: 0; }
+.gate-step .mark {
+  flex: 0 0 20px; width: 20px; height: 20px; align-self: center; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--muted); font-size: 11px; line-height: 1;
+  background: var(--sunken); border: 1px solid var(--border);
+}
+.gate-step .name { flex: 0 0 116px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.gate-step .detail { flex: 1 1 auto; min-width: 0; font-size: 13px; color: var(--muted); }
+.gate-step.run .name, .gate-step.ok .name, .gate-step.fail .name { color: var(--fg); }
+.gate-step.run .mark {
+  color: var(--accent); background: var(--accent-tint); border-color: var(--accent-edge);
+}
+.gate-step.ok .mark { color: var(--ok); background: var(--ok-tint); border-color: var(--ok-edge); }
+.gate-step.fail .mark, .gate-step.fail .detail { color: var(--err); }
+.gate-step.fail .mark { background: var(--err-tint); border-color: var(--err-edge); }
+.gate-progress { margin: 14px 0 6px; }
+.gate-hint { font-size: 12px; margin: 10px 0 0; }
+.gate-hint:empty { display: none; }
+.gate-step.ask .name { color: var(--fg); }
+.gate-step.ask .mark { color: var(--accent); background: var(--accent-tint); border-color: var(--accent-edge); }
+/* The models, as one choice: name and size on a line, what it is good for under it. */
+.model-list { max-height: 300px; overflow-y: auto; margin: 14px 0 0; border: 1px solid var(--border);
+  border-radius: var(--radius); }
+.model-pick { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; cursor: pointer;
+  border-top: 1px solid var(--row-line); margin: 0; }
+.model-pick:first-child { border-top: 0; }
+.model-pick:has(input:checked) { background: var(--accent-tint); }
+.model-pick input { flex: 0 0 auto; margin: 3px 0 0; width: auto; accent-color: var(--accent); }
+.model-pick .about { flex: 1 1 auto; min-width: 0; }
+.model-pick .title { display: block; font-size: 13px; font-weight: 600; color: var(--fg); }
+.model-pick .why { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+.model-pick .size { flex: 0 0 auto; font-size: 13px; font-weight: 600; color: var(--fg); }
+.gate-links { font-size: 12px; margin: 16px 0 0; }
+.gate-links:empty { display: none; }
+#gate-actions:empty { display: none; }
+
+/* ── narrow windows ───────────────────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  :root { --rail-w: 264px; }
+  .charts { grid-template-columns: 1fr; }
+  .row.split { flex-wrap: wrap; }
+  .row.split > * { flex: 1 1 100%; }
+}
+@media (max-width: 960px) {
+  .content { padding: 18px 18px 64px; }
+  .tile { min-width: 130px; padding: 10px 14px; }
+}
+
+/* ── reduced motion ───────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important; scroll-behavior: auto !important;
+  }
+  .spin, .spinner::before { border-top-color: var(--accent); border-right-color: var(--accent); }
+}
+
+/* ── refinements ──────────────────────────────────────────────────────────── */
+/* Two lines of translated text, never a column of single words. The clamp needs a block box —
+   a table cell is not one — so wide text rides in an inner div (see renderRow). The div's own
+   max-width is what the auto layout measures, so the column is already right before it is fixed. */
+table.grid td.wide > .cellclamp {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; white-space: normal; max-width: 392px; overflow-wrap: break-word;
+}
+
+/* Every part of a pass form is 12px from the next thing, including the split row. */
+.part + .row.split { margin-top: 12px; }
+
+/* The run part: no blank lead-in above the buttons; the estimate keeps its own gap when present. */
+.runner > .btn-row { margin-top: 0; }
+.part > .muted + .runner, .part > .note + .runner { margin-top: 10px; }
+
+/* An empty track is not a progress bar. */
+.progress:not(:has(> i[style])), .progress:has(> i[style*="width: 0%"]) { display: none; }
+
+/* The breakdown picker as one toolbar row: caption left, labelled selects inline. */
+.section:has(> .cap) > .cap { margin: 0; flex: 0 0 auto; }
+.section:has(> .cap) > .row { flex: 1 1 auto; align-items: center; gap: 8px 16px; }
+.section:has(> .cap) .ctl { flex: 0 1 auto; flex-direction: row; align-items: center; gap: 8px; }
+.section:has(> .cap) .ctl > span { white-space: nowrap; }
+.section:has(> .cap) .ctl select { width: auto; min-width: 148px; max-width: 260px; }
+
+/* Exports: two small buttons at the right, not two slabs across the page. */
+.btn-row.downloads { justify-content: flex-end; margin-top: 8px; }
+.btn-row.downloads > * { flex: 0 0 auto; }
+
+/* Thin scrollbars, horizontal gutters included. */
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-corner { background: transparent; }
+*::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 999px; }
+*::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+/* The gate's one action, given room and weight. */
+#gate-actions { margin-top: 22px; }
+#gate-actions .btn { padding: 11px 18px; font-size: 14px; }

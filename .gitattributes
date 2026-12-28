@@ -1,0 +1,4 @@
+# Left out of the public GitHub export (git archive). Kept in the private repo.
+_prev/            export-ignore
+docs/NOTES.md     export-ignore
+extensions/       export-ignore

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Rowsetta</title>
+  <!-- The gem off the wordmark, not the whole lockup: a 640px script signature is illegible at
+       16px, which is what a tab strip and a taskbar button are given. -->
+  <link rel="icon" type="image/png" href="/static/brand/icon.png">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="gated">
+  <!-- SETUP --------------------------------------------------------------------
+       First run: a Chrome to translate with, then an AI model. Either can be skipped. It covers
+       the app until the server has routed the data endpoints (gate.py). `body.gated` is the
+       switch. -->
+  <div id="gate">
+    <div class="gate-card">
+      <h1 class="gate-brand"><img src="/static/brand/wordmark.png" alt="Rowsetta"></h1>
+      <p class="muted gate-tag">Translate and label thousands of rows, fast and free.</p>
+      <ul id="gate-steps" class="gate-steps"></ul>
+      <div class="progress gate-progress hidden"><i></i></div>
+      <p id="gate-hint" class="muted gate-hint"></p>
+      <div id="gate-models"></div>
+      <div id="gate-actions" class="btn-row"></div>
+      <p id="gate-links" class="muted gate-links"></p>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand"><img src="/static/brand/wordmark.png" alt="Rowsetta"></div>
+    <nav class="pages">
+      <button class="page-tab" data-page="home">Settings</button>
+      <button class="page-tab" data-page="data">Data</button>
+    </nav>
+  </header>
+
+  <!-- SETTINGS ---------------------------------------------------------------- -->
+  <main id="page-home" class="page">
+    <h1>Settings</h1>
+    <section id="settings-panel"></section>
+  </main>
+
+  <!-- DATA -------------------------------------------------------------------- -->
+  <main id="page-data" class="page layout">
+    <aside class="sidebar">
+      <div id="source-panel"></div>
+      <div id="filter-panel"></div>
+    </aside>
+    <div class="content">
+      <div id="data-header"></div>
+      <!-- Summary, then the passes, then the grid. The passes ACT ON COLUMNS, so they belong
+           beside the columns: under the charts that say what is in the table, directly above the
+           table itself.
+
+           `#data-summary` and `#data-grid` are separate hosts because every query empties and
+           rebuilds them. The passes strip must survive that untouched — a form being filled in,
+           or the log of a run being watched, cannot be thrown away because a filter changed. So
+           the strip sits BETWEEN two rebuilt regions and is never inside one.
+
+           The strip is EMPTY here and built by `renderPassPanels`: one panel, a tab per pass,
+           and which tab is open is state, not markup. -->
+      <div id="data-summary"></div>
+      <div class="passes hidden"></div>
+      <div id="data-grid"></div>
+    </div>
+  </main>
+
+  <!-- LOADING -----------------------------------------------------------------
+       One veil for the page, not one spinner per region: opening a source rebuilds the strip,
+       the charts and the grid at once, and each emptying in turn reads as the page breaking up. -->
+  <div id="busy" class="busy-veil hidden">
+    <div class="spin"></div>
+    <p class="muted" id="busy-text">Loading…</p>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
